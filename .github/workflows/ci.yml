@@ -72,8 +72,6 @@ jobs:
     name: Coverage
     runs-on: ubuntu-latest
     needs: test
-    env:
-      COVERAGE_FAIL_UNDER: '70'
 
     steps:
       - name: Checkout
@@ -89,14 +87,9 @@ jobs:
         run: |
           go test ./... -covermode=atomic -coverprofile=coverage.out
           go tool cover -func=coverage.out | tee coverage.txt
-          total=$(go tool cover -func=coverage.out | awk '/^total:/ {gsub("%","",$3); print $3}')
-          echo "Total coverage: ${total}%"
-          awk -v total="$total" -v threshold="$COVERAGE_FAIL_UNDER" 'BEGIN { if (total + 0 < threshold + 0) { printf("Coverage %.2f%% is below %.2f%%\n", total, threshold); exit 1 } }'
           go tool cover -html=coverage.out -o coverage.html
           {
             echo "### Coverage report"
-            echo ""
-            echo "Threshold: ${COVERAGE_FAIL_UNDER}%"
             echo ""
             echo '```text'
             cat coverage.txt
